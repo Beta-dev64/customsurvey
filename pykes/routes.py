@@ -215,19 +215,7 @@ def init_routes(app):
             params = []
             count_params = []
 
-            # Role-based filter
-            user_info = get_session_user_info()
-            if user_info['role'] == 'field_agent':
-                base_query += " AND o.region = ?"
-                count_query += " AND o.region = ?"
-                params.append(user_info['region'])
-                count_params.append(user_info['region'])
-
-                if user_info['state']:
-                    base_query += " AND o.state = ?"
-                    count_query += " AND o.state = ?"
-                    params.append(user_info['state'])
-                    count_params.append(user_info['state'])
+            # Note: Role-based filter removed - all users can see all outlets
 
             # User selected filter
             query, params = build_filter_query(base_query, {
@@ -650,9 +638,7 @@ def init_routes(app):
             query += " AND local_govt = ?"
             params.append(local_govt)
 
-        if session['role'] == 'field_agent':
-            query += " AND region = ?"
-            params.append(session['region'])
+        # Note: Role-based filter removed - all users can see all outlets
 
         c.execute(query, params)
 
@@ -1159,19 +1145,7 @@ def init_routes(app):
             params = []
             count_params = []
 
-            # Role-based filter for field agents
-            user_info = get_session_user_info()
-            if user_info['role'] == 'field_agent':
-                base_query += " AND o.region = ?"
-                count_query += " AND o.region = ?"
-                params.append(user_info['region'])
-                count_params.append(user_info['region'])
-
-                if user_info['state']:
-                    base_query += " AND o.state = ?"
-                    count_query += " AND o.state = ?"
-                    params.append(user_info['state'])
-                    count_params.append(user_info['state'])
+            # Note: Role-based filter removed - all users can see all outlets
 
             # User selected filter
             query, params = build_filter_query(base_query, {
