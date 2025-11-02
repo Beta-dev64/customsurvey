@@ -1,0 +1,292 @@
+<!-- 
+Enhanced Image Display Template Examples
+=======================================
+
+This file shows how to use the new enhanced image upload system in your templates.
+Copy and paste these examples into your actual templates (execution_detail.html, etc.)
+-->
+
+<!-- Example 1: Basic image display with fallback for execution detail page -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-image me-2"></i>Before Image</h6>
+            </div>
+            <div class="card-body text-center">
+                {% if execution.before_image %}
+                    <!-- Display compressed version by default -->
+                    <img src="{{ get_image_url(execution.before_image, 'compressed') }}" 
+                         class="img-fluid rounded shadow"
+                         alt="Before Image"
+                         style="max-height: 400px; cursor: pointer;"
+                         onclick="showImageModal('{{ get_original_url(execution.before_image) }}', 'Before Image')">
+                    
+                    <!-- Download options -->
+                    <div class="mt-2">
+                        <a href="{{ get_original_url(execution.before_image) }}" 
+                           class="btn btn-sm btn-outline-primary me-2"
+                           target="_blank">
+                            <i class="fas fa-download me-1"></i>Original
+                        </a>
+                        <a href="{{ get_image_url(execution.before_image, 'compressed') }}" 
+                           class="btn btn-sm btn-outline-secondary"
+                           target="_blank">
+                            <i class="fas fa-eye me-1"></i>View
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-muted">
+                        <i class="fas fa-image fa-3x mb-3"></i>
+                        <p>No before image available</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-image me-2"></i>After Image</h6>
+            </div>
+            <div class="card-body text-center">
+                {% if execution.after_image %}
+                    <img src="{{ get_image_url(execution.after_image, 'compressed') }}" 
+                         class="img-fluid rounded shadow"
+                         alt="After Image"
+                         style="max-height: 400px; cursor: pointer;"
+                         onclick="showImageModal('{{ get_original_url(execution.after_image) }}', 'After Image')">
+                    
+                    <div class="mt-2">
+                        <a href="{{ get_original_url(execution.after_image) }}" 
+                           class="btn btn-sm btn-outline-primary me-2"
+                           target="_blank">
+                            <i class="fas fa-download me-1"></i>Original
+                        </a>
+                        <a href="{{ get_image_url(execution.after_image, 'compressed') }}" 
+                           class="btn btn-sm btn-outline-secondary"
+                           target="_blank">
+                            <i class="fas fa-eye me-1"></i>View
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-muted">
+                        <i class="fas fa-image fa-3x mb-3"></i>
+                        <p>No after image available</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Example 2: Thumbnail gallery for execution lists -->
+<div class="execution-images">
+    {% if execution.before_image %}
+        <img src="{{ get_thumbnail_url(execution.before_image) }}" 
+             class="rounded me-2" 
+             alt="Before"
+             style="width: 60px; height: 60px; object-fit: cover;"
+             data-bs-toggle="tooltip" 
+             title="Before Image">
+    {% endif %}
+    
+    {% if execution.after_image %}
+        <img src="{{ get_thumbnail_url(execution.after_image) }}" 
+             class="rounded" 
+             alt="After"
+             style="width: 60px; height: 60px; object-fit: cover;"
+             data-bs-toggle="tooltip" 
+             title="After Image">
+    {% endif %}
+    
+    {% if not execution.before_image and not execution.after_image %}
+        <span class="text-muted">
+            <i class="fas fa-camera-slash"></i> No images
+        </span>
+    {% endif %}
+</div>
+
+<!-- Example 3: Modal for full-size image viewing -->
+<!-- Add this to your base template or execution_detail.html -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalTitle">Image View</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" class="img-fluid rounded" alt="">
+            </div>
+            <div class="modal-footer">
+                <a id="downloadLink" href="" class="btn btn-primary" target="_blank">
+                    <i class="fas fa-download me-1"></i>Download Original
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for image modal -->
+<script>
+function showImageModal(imageUrl, title) {
+    document.getElementById('modalImage').src = imageUrl;
+    document.getElementById('imageModalTitle').textContent = title;
+    document.getElementById('downloadLink').href = imageUrl;
+    
+    var imageModal = new bootstrap.Modal(document.getElementById('imageModal'));
+    imageModal.show();
+}
+</script>
+
+<!-- Example 4: Image comparison slider (for before/after) -->
+<div class="image-comparison" style="position: relative; overflow: hidden;">
+    {% if execution.before_image and execution.after_image %}
+        <div class="comparison-container">
+            <img src="{{ get_image_url(execution.before_image, 'compressed') }}" 
+                 class="comparison-before" 
+                 style="width: 100%; height: 300px; object-fit: cover;"
+                 alt="Before">
+            <img src="{{ get_image_url(execution.after_image, 'compressed') }}" 
+                 class="comparison-after" 
+                 style="width: 100%; height: 300px; object-fit: cover; position: absolute; top: 0; left: 50%;"
+                 alt="After">
+            <div class="comparison-slider" style="position: absolute; top: 0; left: 50%; width: 2px; height: 100%; background: #fdcc03; cursor: ew-resize;"></div>
+        </div>
+        
+        <div class="text-center mt-2">
+            <small class="text-muted">
+                <i class="fas fa-arrows-alt-h me-1"></i>
+                Drag to compare before and after
+            </small>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Example 5: Small thumbnail list for data tables -->
+<td class="execution-images">
+    <div class="d-flex align-items-center">
+        {% if execution.before_image %}
+            <img src="{{ get_small_thumbnail_url(execution.before_image) }}" 
+                 class="rounded me-1" 
+                 alt="Before"
+                 style="width: 30px; height: 30px; object-fit: cover;"
+                 onclick="showImageModal('{{ get_image_url(execution.before_image, 'compressed') }}', 'Before Image')">
+        {% endif %}
+        
+        {% if execution.after_image %}
+            <img src="{{ get_small_thumbnail_url(execution.after_image) }}" 
+                 class="rounded" 
+                 alt="After"
+                 style="width: 30px; height: 30px; object-fit: cover;"
+                 onclick="showImageModal('{{ get_image_url(execution.after_image, 'compressed') }}', 'After Image')">
+        {% endif %}
+        
+        {% if not execution.before_image and not execution.after_image %}
+            <i class="fas fa-camera-slash text-muted"></i>
+        {% endif %}
+    </div>
+</td>
+
+<!-- Example 6: Image grid for reports -->
+<div class="image-grid">
+    <div class="row g-2">
+        {% for execution in executions %}
+            {% if execution.before_image or execution.after_image %}
+                <div class="col-md-3 col-sm-4 col-6">
+                    <div class="card h-100">
+                        <div class="card-body p-2">
+                            <div class="mb-2">
+                                {% if execution.before_image %}
+                                    <img src="{{ get_thumbnail_url(execution.before_image) }}" 
+                                         class="img-fluid rounded mb-1"
+                                         alt="Before"
+                                         onclick="showImageModal('{{ get_original_url(execution.before_image) }}', 'Before - {{ execution.outlet_name }}')">
+                                {% endif %}
+                                
+                                {% if execution.after_image %}
+                                    <img src="{{ get_thumbnail_url(execution.after_image) }}" 
+                                         class="img-fluid rounded"
+                                         alt="After"
+                                         onclick="showImageModal('{{ get_original_url(execution.after_image) }}', 'After - {{ execution.outlet_name }}')">
+                                {% endif %}
+                            </div>
+                            
+                            <small class="text-muted">{{ execution.outlet_name }}</small>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Example 7: Image loading with fallback and error handling -->
+<div class="image-with-fallback">
+    {% if execution.before_image %}
+        <img src="{{ get_image_url(execution.before_image, 'compressed') }}" 
+             class="img-fluid rounded"
+             alt="Execution Image"
+             onload="this.classList.add('loaded')"
+             onerror="this.src='/static/img/no-image-placeholder.png'; this.classList.add('error');"
+             style="opacity: 0; transition: opacity 0.3s;">
+    {% else %}
+        <img src="/static/img/no-image-placeholder.png" 
+             class="img-fluid rounded opacity-50" 
+             alt="No Image">
+    {% endif %}
+</div>
+
+<!-- CSS for image loading effects -->
+<style>
+.image-with-fallback img.loaded {
+    opacity: 1 !important;
+}
+
+.image-with-fallback img.error {
+    opacity: 0.5 !important;
+}
+
+.execution-images img {
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.execution-images img:hover {
+    transform: scale(1.05);
+}
+</style>
+
+<!-- 
+USAGE NOTES:
+===========
+
+1. The helper functions available in templates:
+   - get_image_url(filename, variant='compressed') - Gets URL for any image variant
+   - get_thumbnail_url(filename) - Gets thumbnail URL (300x300)
+   - get_small_thumbnail_url(filename) - Gets small thumbnail URL (150x150)
+   - get_original_url(filename) - Gets original image URL
+
+2. Available image variants:
+   - 'originals' - Full resolution images (up to 4K)
+   - 'compressed' - Web-optimized images (max 1920x1080, quality 75%)
+   - 'thumbnails' - Square thumbnails (300x300, quality 80%)
+   - 'small_thumbs' - Small square thumbnails (150x150, quality 80%)
+
+3. Backward compatibility:
+   - Old images stored in static/uploads will still work
+   - The image serving route automatically falls back to old storage
+
+4. Performance tips:
+   - Use 'compressed' variant for normal display
+   - Use 'thumbnails' for preview grids
+   - Use 'small_thumbs' for data table cells
+   - Only use 'originals' for download links
+
+5. To update existing templates:
+   - Replace {{ url_for('static', filename='uploads/' + execution.before_image) }}
+   - With {{ get_image_url(execution.before_image) }}
+-->
