@@ -5,11 +5,15 @@ import json
 import os
 import uuid
 from werkzeug.utils import secure_filename
-from .models import get_db_connection, UPLOAD_FOLDER, DB_PATH
+from .models import get_db_connection
+from .paths import get_upload_folder, get_database_path
 from .utils import allowed_file, save_base64_image, DANGOTE_PRODUCTS
+from .image_handler import handle_execution_image_upload, create_image_handler
 from functools import wraps
 from contextlib import contextmanager
 from typing import Optional, Dict, List, Any, Tuple
+from pathlib import Path
+import logging
 
 import pandas as pd
 from io import BytesIO
@@ -24,6 +28,9 @@ MAX_PER_PAGE = 1000
 DEFAULT_EXPORT_PER_PAGE = 1000
 RECENT_EXECUTIONS_LIMIT = 5
 RECENT_EXECUTIONS_DAYS = 2
+
+# Configure logger
+logger = logging.getLogger(__name__)
 
 
 
@@ -94,24 +101,9 @@ def build_filter_query(base_query: str, filters: Dict[str, Any], params: List[An
 
 
 
-def handle_image_upload(file_key: str, captured_key: str, prefix: str) -> Optional[str]:
-    """Handle both file upload and base64 captured images"""
-    filename = None
-    
-    # Handle file upload
-    if file_key in request.files and request.files[file_key].filename:
-        image_file = request.files[file_key]
-        if allowed_file(image_file.filename):
-            filename = f"{uuid.uuid4()}_{secure_filename(image_file.filename)}"
-            image_file.save(os.path.join(UPLOAD_FOLDER, filename))
-    
-    # Handle captured image if no file was uploaded
-    if not filename:
-        captured_data = request.form.get(captured_key)
-        if captured_data:
-            filename = save_base64_image(captured_data, prefix)
-
-    return filename
+def handle_image_upload(file_key: str, captured_key: str, prefix: str, execution_id: Optional[int] = None) -> Optional[str]:
+    """Handle both file upload and base64 captured images using enhanced handler"""
+    return handle_execution_image_upload(file_key, captured_key, prefix, execution_id)
 
 
 def calculate_pagination(total_count: int, page: int, per_page: int) -> Dict[str, int]:
@@ -215,19 +207,7 @@ def init_routes(app):
             params = []
             count_params = []
 
-            # Role-based filter
-            user_info = get_session_user_info()
-            if user_info['role'] == 'field_agent':
-                base_query += " AND o.region = ?"
-                count_query += " AND o.region = ?"
-                params.append(user_info['region'])
-                count_params.append(user_info['region'])
-
-                if user_info['state']:
-                    base_query += " AND o.state = ?"
-                    count_query += " AND o.state = ?"
-                    params.append(user_info['state'])
-                    count_params.append(user_info['state'])
+            # Note: Role-based filter removed - all users can see all outlets
 
             # User selected filter
             query, params = build_filter_query(base_query, {
@@ -650,9 +630,7 @@ def init_routes(app):
             query += " AND local_govt = ?"
             params.append(local_govt)
 
-        if session['role'] == 'field_agent':
-            query += " AND region = ?"
-            params.append(session['region'])
+        # Note: Role-based filter removed - all users can see all outlets
 
         c.execute(query, params)
 
@@ -1159,19 +1137,7 @@ def init_routes(app):
             params = []
             count_params = []
 
-            # Role-based filter for field agents
-            user_info = get_session_user_info()
-            if user_info['role'] == 'field_agent':
-                base_query += " AND o.region = ?"
-                count_query += " AND o.region = ?"
-                params.append(user_info['region'])
-                count_params.append(user_info['region'])
-
-                if user_info['state']:
-                    base_query += " AND o.state = ?"
-                    count_query += " AND o.state = ?"
-                    params.append(user_info['state'])
-                    count_params.append(user_info['state'])
+            # Note: Role-based filter removed - all users can see all outlets
 
             # User selected filter
             query, params = build_filter_query(base_query, {
@@ -1550,7 +1516,128 @@ def init_routes(app):
             'min': min,
             'max': max
         }
+    
+    @app.context_processor
+    def inject_image_helpers():
+        """Inject image helper functions into templates"""
+        def get_image_url(filename, variant='compressed'):
+            """Generate URL for image variant"""
+            if not filename:
+                return None
+            return url_for('serve_survey_image', variant=variant, filename=filename)
+        
+        def get_thumbnail_url(filename):
+            """Generate URL for image thumbnail"""
+            return get_image_url(filename, 'thumbnails')
+        
+        def get_small_thumbnail_url(filename):
+            """Generate URL for small image thumbnail"""
+            return get_image_url(filename, 'small_thumbs')
+        
+        def get_original_url(filename):
+            """Generate URL for original image"""
+            return get_image_url(filename, 'originals')
+        
+        return {
+            'get_image_url': get_image_url,
+            'get_thumbnail_url': get_thumbnail_url,
+            'get_small_thumbnail_url': get_small_thumbnail_url,
+            'get_original_url': get_original_url
+        }
 
+    # Image serving routes for enhanced image handler
+    @app.route('/media/survey/<variant>/<filename>')
+    def serve_survey_image(variant, filename):
+        """Serve survey images from the enhanced image handler storage"""
+        try:
+            handler = create_image_handler()
+            
+            # Validate variant type
+            valid_variants = ['originals', 'compressed', 'thumbnails', 'small_thumbs']
+            if variant not in valid_variants:
+                return 'Invalid variant', 404
+            
+            # Construct file path
+            image_path = handler.base_path / variant / filename
+            
+            # Check if file exists
+            if not image_path.exists():
+                # Fallback to old upload folder for backward compatibility
+                fallback_path = get_upload_folder() / filename
+                if fallback_path.exists():
+                    return send_from_directory(str(get_upload_folder()), filename)
+                return 'Image not found', 404
+            
+            # Serve the image
+            return send_from_directory(str(image_path.parent), filename)
+            
+        except Exception as e:
+            logger.error(f"Error serving image {variant}/{filename}: {e}")
+            return 'Internal server error', 500
+    
+    @app.route('/media/survey/info/<filename>')
+    @login_required
+    def get_image_info(filename):
+        """Get information about an uploaded image"""
+        try:
+            handler = create_image_handler()
+            image_info = handler.get_image_info(filename)
+            
+            if not image_info:
+                return jsonify({'error': 'Image not found'}), 404
+            
+            return jsonify(image_info)
+            
+        except Exception as e:
+            logger.error(f"Error getting image info for {filename}: {e}")
+            return jsonify({'error': 'Internal server error'}), 500
+    
+    @app.route('/admin/image-system/verify')
+    @login_required
+    def verify_image_system():
+        """Verify image system setup and directory creation"""
+        # Only allow admin users
+        if session.get('role') != 'admin':
+            return jsonify({'error': 'Unauthorized'}), 403
+            
+        try:
+            handler = create_image_handler()
+            
+            verification_result = {
+                'base_path': str(handler.base_path),
+                'use_server_path': handler.use_server_path,
+                'directories': {},
+                'permissions': {},
+                'system_info': {
+                    'platform': os.name,
+                    'flask_env': os.getenv('FLASK_ENV', 'development')
+                }
+            }
+            
+            # Check each directory
+            directories = ['originals', 'compressed', 'thumbnails', 'small_thumbs']
+            for dir_name in directories:
+                dir_path = handler.base_path / dir_name
+                verification_result['directories'][dir_name] = {
+                    'exists': dir_path.exists(),
+                    'path': str(dir_path),
+                    'writable': os.access(str(dir_path.parent), os.W_OK) if dir_path.parent.exists() else False,
+                    'readable': os.access(str(dir_path.parent), os.R_OK) if dir_path.parent.exists() else False
+                }
+            
+            # Test directory creation by forcing re-creation
+            try:
+                handler._ensure_directories()
+                verification_result['directory_creation'] = 'success'
+            except Exception as dir_error:
+                verification_result['directory_creation'] = f'failed: {str(dir_error)}'
+            
+            return jsonify(verification_result)
+            
+        except Exception as e:
+            logger.error(f"Error verifying image system: {e}")
+            return jsonify({'error': 'Verification failed', 'details': str(e)}), 500
+    
     @app.context_processor
     def inject_profile():
         """Inject profile data into all templates for dynamic branding"""

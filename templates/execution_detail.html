@@ -136,6 +136,7 @@
     <div class="card mb-4">
         <div class="card-header bg-white">
             <h5 class="card-title mb-0">Before & After Comparison</h5>
+            <small class="text-muted">Click images to view full size</small>
         </div>
         <div class="card-body">
             <div class="row">
@@ -143,7 +144,20 @@
                     <div class="execution-img-container">
                         {% if execution.before_image %}
                         <div class="execution-img-label">BEFORE</div>
-                        <img src="{{ url_for('static', filename='uploads/' + execution.before_image) }}" class="execution-img" alt="Before Execution">
+                        <img src="{{ get_image_url(execution.before_image, 'compressed') }}" 
+                             class="execution-img" 
+                             alt="Before Execution"
+                             style="cursor: pointer;"
+                             onclick="showImageModal('{{ get_original_url(execution.before_image) }}', 'Before Image')">
+                        <!-- Download options -->
+                        <div class="position-absolute" style="bottom: 10px; right: 10px;">
+                            <a href="{{ get_original_url(execution.before_image) }}" 
+                               class="btn btn-sm btn-outline-light" 
+                               target="_blank"
+                               title="Download original">
+                                <i class="fas fa-download"></i>
+                            </a>
+                        </div>
                         {% else %}
                         <div class="text-center p-5 bg-light rounded">
                             <i class="fas fa-image fa-4x text-muted mb-3"></i>
@@ -156,7 +170,20 @@
                     <div class="execution-img-container">
                         {% if execution.after_image %}
                         <div class="execution-img-label">AFTER</div>
-                        <img src="{{ url_for('static', filename='uploads/' + execution.after_image) }}" class="execution-img" alt="After Execution">
+                        <img src="{{ get_image_url(execution.after_image, 'compressed') }}" 
+                             class="execution-img" 
+                             alt="After Execution"
+                             style="cursor: pointer;"
+                             onclick="showImageModal('{{ get_original_url(execution.after_image) }}', 'After Image')">
+                        <!-- Download options -->
+                        <div class="position-absolute" style="bottom: 10px; right: 10px;">
+                            <a href="{{ get_original_url(execution.after_image) }}" 
+                               class="btn btn-sm btn-outline-light" 
+                               target="_blank"
+                               title="Download original">
+                                <i class="fas fa-download"></i>
+                            </a>
+                        </div>
                         {% else %}
                         <div class="text-center p-5 bg-light rounded">
                             <i class="fas fa-image fa-4x text-muted mb-3"></i>
@@ -236,6 +263,27 @@
             {% endif %}
         </div>
     </div>
+    
+    <!-- Image Modal for full-size viewing -->
+    <div class="modal fade" id="imageModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="imageModalTitle">Image View</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImage" src="" class="img-fluid rounded" alt="" style="max-height: 80vh;">
+                </div>
+                <div class="modal-footer">
+                    <a id="downloadLink" href="" class="btn btn-primary" target="_blank">
+                        <i class="fas fa-download me-1"></i>Download Original
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
 
@@ -270,7 +318,7 @@
         {% if execution.before_image and execution.after_image %}
         popupContent += `
             <div class="map-popup">
-                <img src="${"{{ url_for('static', filename='uploads/' + execution.before_image) }}"}" alt="Before">
+                <img src="${"{{ get_thumbnail_url(execution.before_image) }}"}" alt="Before">
             </div>
         `;
         {% endif %}
@@ -282,4 +330,16 @@
     });
 </script>
 {% endif %}
+
+<!-- JavaScript for image modal -->
+<script>
+function showImageModal(imageUrl, title) {
+    document.getElementById('modalImage').src = imageUrl;
+    document.getElementById('imageModalTitle').textContent = title;
+    document.getElementById('downloadLink').href = imageUrl;
+    
+    var imageModal = new bootstrap.Modal(document.getElementById('imageModal'));
+    imageModal.show();
+}
+</script>
 {% endblock %}

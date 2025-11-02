@@ -1,0 +1,212 @@
+{
+  "timestamp": "2025-09-08T10:12:55.848810",
+  "upload_folder": "/home/betadev/customdesign/customsurvey/static/uploads",
+  "test_results": [
+    {
+      "test": "directory_permissions",
+      "check": "Directory exists",
+      "result": true,
+      "passed": true
+    },
+    {
+      "test": "directory_permissions",
+      "check": "Directory is writable",
+      "result": true,
+      "passed": true
+    },
+    {
+      "test": "directory_permissions",
+      "check": "Directory is readable",
+      "result": true,
+      "passed": true
+    },
+    {
+      "test": "directory_permissions",
+      "check": "Can create files",
+      "result": true,
+      "passed": true
+    },
+    {
+      "test": "directory_permissions",
+      "check": "Can delete files",
+      "result": true,
+      "passed": true
+    },
+    {
+      "test": "allowed_file",
+      "input": "image.jpg",
+      "result": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "allowed_file",
+      "input": "image.jpeg",
+      "result": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "allowed_file",
+      "input": "image.png",
+      "result": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "allowed_file",
+      "input": "image.gif",
+      "result": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "allowed_file",
+      "input": "image.webp",
+      "result": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "allowed_file",
+      "input": "document.pdf",
+      "result": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "allowed_file",
+      "input": "script.js",
+      "result": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "allowed_file",
+      "input": "noextension",
+      "result": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "allowed_file",
+      "input": "",
+      "result": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "file_validation",
+      "scenario": "Valid JPEG file",
+      "type_valid": true,
+      "size_valid": true,
+      "content_valid": true,
+      "overall_valid": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "file_validation",
+      "scenario": "Valid PNG file",
+      "type_valid": true,
+      "size_valid": true,
+      "content_valid": true,
+      "overall_valid": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "file_validation",
+      "scenario": "Large image (within limits)",
+      "type_valid": true,
+      "size_valid": true,
+      "content_valid": true,
+      "overall_valid": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "file_validation",
+      "scenario": "Very large image (exceeds dimension limits)",
+      "type_valid": true,
+      "size_valid": true,
+      "content_valid": false,
+      "overall_valid": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "file_validation",
+      "scenario": "Tiny image (below minimum)",
+      "type_valid": true,
+      "size_valid": true,
+      "content_valid": false,
+      "overall_valid": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "file_upload_saving",
+      "result": {
+        "filename": "test_20250908_101255_19c7df4b.jpg",
+        "original_filename": "test_upload.jpg",
+        "file_size": 8229,
+        "upload_time": "2025-09-08T10:12:55.703772",
+        "optimized_filename": "opt_test_20250908_101255_19c7df4b.jpg"
+      },
+      "file_exists": true,
+      "passed": true
+    },
+    {
+      "test": "base64_saving",
+      "scenario": "Valid JPEG base64",
+      "filename": "base64_test_20250908_101255_311e1905.jpg",
+      "file_exists": true,
+      "expected_pass": true,
+      "actual_pass": true,
+      "passed": true
+    },
+    {
+      "test": "base64_saving",
+      "scenario": "Valid PNG base64",
+      "filename": "base64_test_20250908_101255_7e6c6630.png",
+      "file_exists": true,
+      "expected_pass": true,
+      "actual_pass": true,
+      "passed": true
+    },
+    {
+      "test": "base64_saving",
+      "scenario": "Invalid base64 data",
+      "filename": null,
+      "file_exists": false,
+      "expected_pass": false,
+      "actual_pass": false,
+      "passed": true
+    },
+    {
+      "test": "base64_saving",
+      "scenario": "Wrong MIME type",
+      "filename": null,
+      "file_exists": false,
+      "expected_pass": false,
+      "actual_pass": false,
+      "passed": true
+    },
+    {
+      "test": "handle_image_upload_file",
+      "result": "before_20250908_101255_cb439985.jpg",
+      "passed": true
+    },
+    {
+      "test": "handle_image_upload_base64",
+      "result": "after_20250908_101255_d74ca448.png",
+      "passed": true
+    }
+  ],
+  "summary": {
+    "total": 26,
+    "passed": 26,
+    "failed": 0
+  }
+}

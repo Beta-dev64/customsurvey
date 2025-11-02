@@ -19,6 +19,7 @@ from pykes.models import init_db, DatabaseError, get_database_stats
 from pykes.routes import init_routes
 from pykes.logging_config import setup_logging, log_security_event
 from pykes.utils import cleanup_old_files
+from pykes.paths import init_app_directories
 
 # Import blueprints
 from app_reports import reports_bp
@@ -46,6 +47,18 @@ def create_app(config_name=None):
     
     # Initialize configuration
     config_class.init_app(app)
+    
+    # Initialize app directories
+    try:
+        dir_result = init_app_directories()
+        logger.info(f"Initialized directories: {len(dir_result['created'])} created, {len(dir_result['failed'])} failed")
+        logger.info(f"App root directory: {dir_result['app_root']}")
+        
+        if dir_result['failed']:
+            for failed_dir, error in dir_result['failed']:
+                logger.error(f"Failed to create directory {failed_dir}: {error}")
+    except Exception as e:
+        logger.error(f"Error initializing app directories: {str(e)}")
     
     # Initialize extensions
     init_extensions(app)

@@ -33,9 +33,6 @@ MANIFEST
 *.manifest
 *.spec
 
-*.db
-*log*
-
 # Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
@@ -172,3 +169,132 @@ tmp/
 *.backup
 backup/
 backups/
+
+# ===== FLASK PROJECT SPECIFIC =====
+
+# Uploaded files and assets
+static/uploads/
+uploads/
+static/images/uploads/
+static/files/uploads/
+static/assets/uploads/
+
+# Generated files from imports
+import_errors.txt
+generated_urns.txt
+new_outlets.txt
+duplicates.txt
+
+# Database backup files
+db_backup_*/
+*.db.backup
+*.sqlite.backup
+maindatabase.db.bak
+
+# Application specific data directories
+data/
+user_data/
+app_data/
+
+# Flask session files
+flask_session/
+sessions/
+
+# Report exports
+*.xlsx
+*.csv
+*.pdf
+exports/
+reports/
+generated_reports/
+
+# Image processing temp files
+*.jpg.tmp
+*.png.tmp
+*.jpeg.tmp
+*.gif.tmp
+temp_images/
+thumbnails/
+processed_images/
+
+# ===== DEVELOPMENT FILES =====
+
+# Test files and outputs
+test_*.csv
+test_*.xlsx
+test_*.db
+test_output/
+
+# Documentation build
+docs/build/
+docs/_build/
+
+# Local configuration
+local_config.py
+dev_config.py
+local_settings.py
+
+# IDE and editor files
+*.sublime-*
+.vscode/settings.json
+.vscode/launch.json
+.idea/workspace.xml
+.idea/tasks.xml
+
+# ===== SYSTEM FILES =====
+
+# Windows specific
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# MacOS specific
+.AppleDouble/
+.LSOverride/
+
+# Linux specific
+*~
+.nfs*
+
+# ===== SENSITIVE DATA =====
+
+# Environment files with secrets
+.env.local
+.env.production
+.env.development
+.secrets
+secrets.py
+
+# SSL certificates
+*.pem
+*.key
+*.crt
+*.cert
+certificates/
+
+# API keys and tokens
+api_keys.json
+tokens.json
+credentials.json
+
+# ===== LARGE FILES =====
+
+# Large datasets
+*.csv.gz
+*.xlsx.gz
+large_datasets/
+bulk_data/
+
+# Media files (if not needed in repo)
+*.mp4
+*.avi
+*.mov
+*.wmv
+*.flv
+
+# Archive files
+*.zip
+*.rar
+*.7z
+*.tar.gz
+*.tar.bz2

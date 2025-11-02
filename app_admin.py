@@ -12,6 +12,8 @@ from werkzeug.utils import secure_filename
 from contextlib import contextmanager
 import hashlib
 import math
+from pykes.paths import get_database_path, get_upload_folder
+from pykes.urn_generator import generate_urn, is_urn_needed
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -27,7 +29,7 @@ OPTIONAL_OUTLET_FIELDS = ['customer_name', 'address', 'phone', 'outlet_type', 'l
 @contextmanager
 def get_db_connection():
     """Context manager for database connections with automatic cleanup"""
-    conn = sqlite3.connect('maindatabase.db')
+    conn = sqlite3.connect(str(get_database_path()))
     conn.row_factory = sqlite3.Row
     try:
         yield conn
@@ -36,6 +38,7 @@ def get_db_connection():
         raise
     finally:
         conn.close()
+
 
 def admin_required(f):
     @functools.wraps(f)
@@ -546,7 +549,10 @@ def outlet_import():
             flash(error_msg, 'danger')
             return redirect(request.url)
 
-        data, error_msg = process_csv_data(file, REQUIRED_OUTLET_FIELDS, OPTIONAL_OUTLET_FIELDS)
+        # Modify required fields to make URN optional
+        required_fields = ['outlet_name', 'region']
+
+        data, error_msg = process_csv_data(file, required_fields, OPTIONAL_OUTLET_FIELDS + ['urn'])
         if error_msg:
             flash(error_msg, 'danger')
             return redirect(request.url)
@@ -554,11 +560,40 @@ def outlet_import():
         with get_db_connection() as conn:
             c = conn.cursor()
             success_count = update_count = error_count = 0
+            urn_generated_count = 0
+            generated_urns = []
 
-            for row in data:
+            for index, row in enumerate(data):
                 try:
+                    urn = str(row.get('urn', '')).strip()
+                    outlet_name = str(row.get('outlet_name', '')).strip()
+                    region = str(row.get('region', '')).strip()
+
+                    # Validate required fields
+                    if not outlet_name or not region:
+                        error_count += 1
+                        print(f"Row {index+1}: Missing required fields (outlet_name or region)")
+                        continue
+
+                    # Check if URN needs to be generated
+                    if is_urn_needed(urn):
+                        # Generate a new URN based on region and state
+                        state = str(row.get('state', '')).strip()
+                        local_govt = str(row.get('local_govt', '')).strip()
+
+                        new_urn = generate_urn(region, state, local_govt)
+                        urn = new_urn
+                        urn_generated_count += 1
+                        generated_urns.append({
+                            'row': index + 1,
+                            'old_value': row.get('urn', 'Empty'),
+                            'new_urn': new_urn,
+                            'outlet_name': outlet_name
+                        })
+                        print(f"Generated new URN {new_urn} for outlet {outlet_name} (row {index+1})")
+
                     # Check if outlet with URN exists
-                    c.execute("SELECT id FROM outlets WHERE urn = ?", (row['urn'],))
+                    c.execute("SELECT id FROM outlets WHERE urn = ?", (urn,))
                     existing = c.fetchone()
 
                     if existing:
@@ -568,33 +603,47 @@ def outlet_import():
                         SET outlet_name = ?, customer_name = ?, address = ?, phone = ?, outlet_type = ?,
                         local_govt = ?, state = ?, region = ?
                         WHERE urn = ?
-                        ''', (row['outlet_name'], row.get('customer_name', ''), row.get('address', ''),
+                        ''', (outlet_name, row.get('customer_name', ''), row.get('address', ''),
                              row.get('phone', ''), row.get('outlet_type', ''), row.get('local_govt', ''),
-                             row.get('state', ''), row['region'], row['urn']))
+                             row.get('state', ''), region, urn))
                         update_count += 1
                     else:
                         # Insert new outlet
                         c.execute('''
                         INSERT INTO outlets (urn, outlet_name, customer_name, address, phone, outlet_type, local_govt, state, region)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        ''', (row['urn'], row['outlet_name'], row.get('customer_name', ''),
+                        ''', (urn, outlet_name, row.get('customer_name', ''),
                              row.get('address', ''), row.get('phone', ''), row.get('outlet_type', ''),
-                             row.get('local_govt', ''), row.get('state', ''), row['region']))
+                             row.get('local_govt', ''), row.get('state', ''), region))
                         success_count += 1
 
                 except Exception as e:
-                    print(f"Error processing row: {str(e)}")
+                    print(f"Error processing row {index+1}: {str(e)}")
                     error_count += 1
 
             conn.commit()
+
+        # Save generated URNs to file if any
+        if generated_urns:
+            uploads_dir = get_upload_folder()
+            uploads_dir.mkdir(parents=True, exist_ok=True)
+
+            urn_file = uploads_dir / 'generated_urns.txt'
+            with open(urn_file, 'w', encoding='utf-8') as f:
+                f.write("Generated URNs:\n")
+                for entry in generated_urns:
+                    f.write(f"Row {entry['row']}: '{entry['old_value']}' → {entry['new_urn']} ({entry['outlet_name']})\n")
+
+            flash(f'{urn_generated_count} URNs were automatically generated. See {urn_file} for details.', 'info')
 
         flash(f'Imported {success_count} new outlets, updated {update_count}, {error_count} errors', 'success')
         return redirect(url_for('admin.outlet_list'))
 
     # Provide a sample CSV template
     sample_data = [
-        ['urn', 'outlet_name', 'customer_name', 'address', 'phone', 'outlet_type', 'local_govt', 'state', 'region'],
-        ['DCP/22/SW/ED/1000009', 'SAMPLE OUTLET', 'JOHN DOE', '123 SAMPLE STREET', '08012345678', 'Shop', 'EGOR', 'EDO', 'SW']
+        ['outlet_name', 'customer_name', 'address', 'phone', 'outlet_type', 'local_govt', 'state', 'region', 'urn'],
+        ['SAMPLE OUTLET', 'JOHN DOE', '123 SAMPLE STREET', '08012345678', 'Shop', 'EGOR', 'EDO', 'SW', 'DCP/22/SW/ED/1000009'],
+        ['NEW OUTLET EXAMPLE', 'JANE SMITH', '456 NEW STREET', '07012345678', 'Container', 'IKEJA', 'LAGOS', 'LO', 'New outlet']
     ]
 
     return render_template('admin/outlet_import.html', sample_data=sample_data)
@@ -766,15 +815,15 @@ def execution_delete(execution_id):
             conn.commit()
 
             # Delete associated images
-            upload_folder = os.path.join(current_app.static_folder, 'uploads')
+            upload_folder = get_upload_folder()
 
             for image_field in ['before_image', 'after_image']:
                 image_name = execution[image_field]
                 if image_name:
-                    image_path = os.path.join(upload_folder, image_name)
-                    if os.path.exists(image_path):
+                    image_path = upload_folder / image_name
+                    if image_path.exists():
                         try:
-                            os.remove(image_path)
+                            image_path.unlink()
                         except OSError:
                             pass  # Ignore file deletion errors
 
@@ -972,12 +1021,13 @@ def execution_upload():
                         continue
 
                     # Get agent (prefer admin, fallback to first available user)
-                    cursor.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1")
+                    cursor.execute("SELECT id FROM users WHERE role = 'admin' AND is_active = 1 LIMIT 1")
                     agent = cursor.fetchone()
 
 
+                    # "SELECT id FROM users WHERE is_active = 1 LIMIT 1"
                     if not agent:
-                        cursor.execute("SELECT id FROM users LIMIT 1")
+                        cursor.execute("SELECT id FROM users WHERE is_active = 1 LIMIT 1")
                         agent = cursor.fetchone()
 
                     if not agent:
@@ -1034,9 +1084,9 @@ def execution_upload():
 
             conn.commit()
 
-        # Create uploads directory with Windows-compatible path
-        uploads_dir = os.path.join(os.getcwd(), 'uploads')
-        os.makedirs(uploads_dir, exist_ok=True)
+        # Create uploads directory
+        uploads_dir = get_upload_folder()
+        uploads_dir.mkdir(parents=True, exist_ok=True)
 
         # Save duplicates to file if any
         if duplicates:

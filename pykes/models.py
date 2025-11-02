@@ -8,13 +8,10 @@ from pathlib import Path
 import json
 import threading
 from .logging_config import log_database_operation
+from .paths import get_database_path, get_upload_folder, DB_PATH, UPLOAD_FOLDER
 
 # Configure logger
 logger = logging.getLogger(__name__)
-
-# Database configuration
-DB_PATH = 'maindatabase.db'
-UPLOAD_FOLDER = 'static/uploads'
 
 # Thread-local storage for database connections
 _local = threading.local()
@@ -32,7 +29,7 @@ def get_db_connection():
     """Context manager for database connections with proper error handling"""
     conn = None
     try:
-        conn = sqlite3.connect(DB_PATH, timeout=30.0)
+        conn = sqlite3.connect(str(get_database_path()), timeout=30.0)
         conn.row_factory = sqlite3.Row
         
         # Enable foreign key constraints
@@ -89,11 +86,11 @@ def init_db():
         logger.info("Initializing database...")
         
         # Ensure database directory exists
-        db_path = Path(DB_PATH)
+        db_path = get_database_path()
         db_path.parent.mkdir(parents=True, exist_ok=True)
         
         # Ensure upload directory exists
-        upload_path = Path(UPLOAD_FOLDER)
+        upload_path = get_upload_folder()
         upload_path.mkdir(parents=True, exist_ok=True)
         
         with get_db_connection() as conn:
@@ -267,7 +264,7 @@ def init_db():
 
 def get_db_connection_simple():
     """Simple database connection for backward compatibility"""
-    conn = sqlite3.connect(DB_PATH, timeout=30.0)
+    conn = sqlite3.connect(str(get_database_path()), timeout=30.0)
     conn.row_factory = sqlite3.Row
     return conn
 

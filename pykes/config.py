@@ -3,6 +3,7 @@ import os
 import secrets
 from datetime import timedelta
 from pathlib import Path
+from .paths import get_database_path, get_upload_folder, get_relative_path_string
 
 class Config:
     """Base configuration class"""
@@ -10,12 +11,12 @@ class Config:
     # Application settings
     SECRET_KEY = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
     
-    # Database settings (Windows compatible paths)
-    DB_PATH = os.environ.get('DB_PATH') or os.path.join(os.getcwd(), 'maindatabase.db')
-    DATABASE_URL = os.environ.get('DATABASE_URL') or f'sqlite:///{DB_PATH.replace(chr(92), "/")}'  # Convert Windows backslashes
+    # Database settings (app-relative paths)
+    DB_PATH = os.environ.get('DB_PATH') or str(get_database_path())
+    DATABASE_URL = os.environ.get('DATABASE_URL') or f'sqlite:///{str(get_database_path()).replace(chr(92), "/")}'  # Convert Windows backslashes
     
-    # File upload settings (Windows compatible paths)
-    UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER') or os.path.join(os.getcwd(), 'static', 'uploads')
+    # File upload settings (app-relative paths)
+    UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER') or str(get_upload_folder())
     MAX_CONTENT_LENGTH = int(os.environ.get('MAX_CONTENT_LENGTH', 16 * 1024 * 1024))  # 16MB
     ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'csv', 'xlsx', 'xls'}  # Added Excel/CSV support
     
@@ -55,9 +56,10 @@ class Config:
     @staticmethod
     def init_app(app):
         """Initialize application with configuration"""
-        # Ensure upload directory exists
-        upload_path = Path(app.config['UPLOAD_FOLDER'])
-        upload_path.mkdir(parents=True, exist_ok=True)
+        # Ensure upload directory exists using app-relative path
+        from .paths import ensure_directory_exists
+        upload_path = get_upload_folder()
+        ensure_directory_exists(upload_path)
         
         # Set secure headers
         @app.after_request
