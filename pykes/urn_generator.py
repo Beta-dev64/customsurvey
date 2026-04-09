@@ -4,6 +4,7 @@
 import time
 import random
 import sqlite3
+import re
 from datetime import datetime
 
 def get_db_connection():
@@ -80,7 +81,15 @@ def generate_urn(region, state=None, lga=None):
 
 def is_urn_needed(urn_value):
     """
-    Check if a URN needs to be generated (is empty, 'new outlet', etc.)
+    Check if a URN needs to be generated using regex patterns for better matching.
+    
+    Checks for:
+    - Empty or None values
+    - "new outlet" (case-insensitive)
+    - "new" (case-insensitive, as standalone word or part of phrase)
+    - "outlet" (case-insensitive, as standalone word or part of phrase)
+    - Other common placeholder values
+    - Invalid URN format
     
     Parameters:
     - urn_value: The URN string to check
@@ -88,27 +97,81 @@ def is_urn_needed(urn_value):
     Returns:
     - Boolean indicating if a new URN should be generated
     """
-    if not urn_value:
+    # Handle None, empty, or whitespace-only values
+    if not urn_value or str(urn_value).strip() == '':
         return True
         
-    urn_value = str(urn_value).lower().strip()
+    urn_value = str(urn_value).strip()
     
-    # Keywords that indicate this is a new outlet needing a URN
-    new_outlet_keywords = [
-        'new', 'new outlet', 'pending', 'to be assigned',
-        'tba', 'tbd', 'n/a', 'none', 'null', 'nil'
+    # Define regex patterns for case-insensitive matching
+    patterns = [
+        r'\bnew\s+outlet\b',  # "new outlet" as whole words
+        r'\bnew\b',          # "new" as a whole word
+        r'\boutlet\b',       # "outlet" as a whole word
+        r'\bpending\b',      # "pending" as a whole word
+        r'\btba\b',          # "tba" (to be assigned)
+        r'\btbd\b',          # "tbd" (to be determined)
+        r'\bn/a\b',          # "n/a"
+        r'\bnone\b',         # "none"
+        r'\bnull\b',         # "null"
+        r'\bnil\b',          # "nil"
+        r'\bempty\b',        # "empty"
+        r'\bto\s+be\s+assigned\b'  # "to be assigned"
     ]
     
-    for keyword in new_outlet_keywords:
-        if keyword in urn_value:
+    # Check if URN matches any of the patterns indicating it needs generation
+    for pattern in patterns:
+        if re.search(pattern, urn_value, re.IGNORECASE):
+            return True
+    
+    # Check if this looks like a URN format (has slashes)
+    if '/' in urn_value:
+        # Check for valid URN format (should be like DCP/YY/REGION/XXXXXX)
+        parts = urn_value.split('/')
+        if len(parts) != 4:
+            return True
+        
+        # Validate URN format more strictly
+        if not parts[0].upper() == 'DCP':
+            return True
+        
+        # Check if year part is 2 digits
+        try:
+            year_part = int(parts[1])
+            if not (0 <= year_part <= 99):
+                return True
+        except ValueError:
+            return True
+        
+        # Check if region part is valid (2-3 uppercase letters)
+        if not re.match(r'^[A-Z]{2,3}$', parts[2].upper()):
+            return True
+        
+        # Check if number part is valid (6 digits)
+        try:
+            number_part = int(parts[3])
+            if not (100000 <= number_part <= 999999):
+                return True
+        except ValueError:
             return True
             
-    # Check for valid URN format (should be like DCP/YY/REGION/XXXXXX)
-    # If it doesn't match this format, generate a new one
-    parts = urn_value.split('/')
-    if len(parts) != 4 or not parts[0].upper() == 'DCP':
-        return True
-        
+        # If we get here, it's a valid URN format
+        return False
+    
+    # Additional checks for obviously invalid data that should trigger URN generation
+    # Check for common invalid patterns
+    invalid_patterns = [
+        r'^[A-Z_]+$',        # ALL_CAPS_WITH_UNDERSCORES like "INVALID_FORMAT"
+        r'^[0-9]+$',         # Pure numbers
+        r'^[A-Z0-9_-]+$'     # Mixed caps, numbers, underscores, dashes without spaces
+    ]
+    
+    for pattern in invalid_patterns:
+        if re.match(pattern, urn_value.upper()):
+            return True
+    
+    # If it doesn't contain slashes, doesn't match trigger patterns,
+    # and doesn't look obviously invalid, treat it as existing outlet data
     return False
 
 def get_highest_urn_number():

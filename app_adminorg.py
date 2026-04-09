@@ -9,6 +9,7 @@ import pandas as pd
 import uuid
 import functools
 from werkzeug.utils import secure_filename
+from pykes.urn_generator import generate_urn, is_urn_needed
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -415,20 +416,25 @@ def outlet_list():
 @admin_required
 def outlet_new():
     if request.method == 'POST':
-        urn = request.form.get('urn')
-        outlet_name = request.form.get('outlet_name')
-        customer_name = request.form.get('customer_name')
-        address = request.form.get('address')
-        phone = request.form.get('phone')
-        outlet_type = request.form.get('outlet_type')
-        local_govt = request.form.get('local_govt')
-        state = request.form.get('state')
-        region = request.form.get('region')
+        urn = request.form.get('urn', '').strip()
+        outlet_name = request.form.get('outlet_name', '').strip()
+        customer_name = request.form.get('customer_name', '').strip()
+        address = request.form.get('address', '').strip()
+        phone = request.form.get('phone', '').strip()
+        outlet_type = request.form.get('outlet_type', '').strip()
+        local_govt = request.form.get('local_govt', '').strip()
+        state = request.form.get('state', '').strip()
+        region = request.form.get('region', '').strip()
         
-        # Validate input
-        if not urn or not outlet_name or not region:
-            flash('URN, Retail Point Name and Region are required', 'danger')
+        # Validate input - only outlet_name and region are required
+        if not outlet_name or not region:
+            flash('Retail Point Name and Region are required', 'danger')
             return render_template('admin/outlet_form.html')
+        
+        # Check if URN needs to be generated
+        if is_urn_needed(urn):
+            urn = generate_urn(region, state, local_govt)
+            flash(f'Generated URN: {urn}', 'info')
         
         conn = get_db_connection()
         c = conn.cursor()
@@ -461,23 +467,28 @@ def outlet_edit(outlet_id):
     c = conn.cursor()
     
     if request.method == 'POST':
-        urn = request.form.get('urn')
-        outlet_name = request.form.get('outlet_name')
-        customer_name = request.form.get('customer_name')
-        address = request.form.get('address')
-        phone = request.form.get('phone')
-        outlet_type = request.form.get('outlet_type')
-        local_govt = request.form.get('local_govt')
-        state = request.form.get('state')
-        region = request.form.get('region')
+        urn = request.form.get('urn', '').strip()
+        outlet_name = request.form.get('outlet_name', '').strip()
+        customer_name = request.form.get('customer_name', '').strip()
+        address = request.form.get('address', '').strip()
+        phone = request.form.get('phone', '').strip()
+        outlet_type = request.form.get('outlet_type', '').strip()
+        local_govt = request.form.get('local_govt', '').strip()
+        state = request.form.get('state', '').strip()
+        region = request.form.get('region', '').strip()
         
-        # Validate input
-        if not urn or not outlet_name or not region:
-            flash('URN, Retail Point Name and Region are required', 'danger')
+        # Validate input - only outlet_name and region are required
+        if not outlet_name or not region:
+            flash('Retail Point Name and Region are required', 'danger')
             c.execute("SELECT * FROM outlets WHERE id = ?", (outlet_id,))
             outlet = c.fetchone()
             conn.close()
             return render_template('admin/outlet_form.html', outlet=outlet)
+        
+        # Check if URN needs to be generated
+        if is_urn_needed(urn):
+            urn = generate_urn(region, state, local_govt)
+            flash(f'Generated URN: {urn}', 'info')
         
         # Check if URN exists on another outlet
         c.execute("SELECT id FROM outlets WHERE urn = ? AND id != ?", (urn, outlet_id))
@@ -566,14 +577,14 @@ def outlet_import():
             else:  # Excel file
                 df = pd.read_excel(file)
             
-            # Validate required columns
-            required_columns = ['urn', 'outlet_name', 'region']
+            # Modified required fields to make URN optional
+            required_columns = ['outlet_name', 'region']
             if not all(col in df.columns for col in required_columns):
                 flash(f'File must contain columns: {", ".join(required_columns)}', 'danger')
                 return redirect(request.url)
             
             # Fill missing values with empty strings
-            optional_columns = ['customer_name', 'address', 'phone', 'outlet_type', 'local_govt', 'state']
+            optional_columns = ['customer_name', 'address', 'phone', 'outlet_type', 'local_govt', 'state', 'urn']
             for col in optional_columns:
                 if col not in df.columns:
                     df[col] = ''
@@ -586,12 +597,41 @@ def outlet_import():
             success_count = 0
             update_count = 0
             error_count = 0
+            urn_generated_count = 0
+            generated_urns = []
             
             # Process each row
-            for _, row in df.iterrows():
+            for index, row in df.iterrows():
                 try:
+                    urn = str(row.get('urn', '')).strip()
+                    outlet_name = str(row.get('outlet_name', '')).strip()
+                    region = str(row.get('region', '')).strip()
+                    
+                    # Validate required fields
+                    if not outlet_name or not region:
+                        error_count += 1
+                        print(f"Row {index+1}: Missing required fields (outlet_name or region)")
+                        continue
+                    
+                    # Check if URN needs to be generated
+                    if is_urn_needed(urn):
+                        # Generate a new URN based on region and state
+                        state = str(row.get('state', '')).strip()
+                        local_govt = str(row.get('local_govt', '')).strip()
+                        
+                        new_urn = generate_urn(region, state, local_govt)
+                        urn = new_urn
+                        urn_generated_count += 1
+                        generated_urns.append({
+                            'row': index + 1,
+                            'old_value': row.get('urn', 'Empty'),
+                            'new_urn': new_urn,
+                            'outlet_name': outlet_name
+                        })
+                        print(f"Generated new URN {new_urn} for outlet {outlet_name} (row {index+1})")
+                    
                     # Check if outlet with URN exists
-                    c.execute("SELECT id FROM outlets WHERE urn = ?", (row['urn'],))
+                    c.execute("SELECT id FROM outlets WHERE urn = ?", (urn,))
                     existing = c.fetchone()
                     
                     if existing:
@@ -602,8 +642,8 @@ def outlet_import():
                         local_govt = ?, state = ?, region = ?
                         WHERE urn = ?
                         ''', (
-                            row['outlet_name'], row['customer_name'], row['address'], row['phone'], 
-                            row['outlet_type'], row['local_govt'], row['state'], row['region'], row['urn']
+                            outlet_name, row.get('customer_name', ''), row.get('address', ''), row.get('phone', ''), 
+                            row.get('outlet_type', ''), row.get('local_govt', ''), row.get('state', ''), region, urn
                         ))
                         update_count += 1
                     else:
@@ -612,17 +652,31 @@ def outlet_import():
                         INSERT INTO outlets (urn, outlet_name, customer_name, address, phone, outlet_type, local_govt, state, region)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ''', (
-                            row['urn'], row['outlet_name'], row['customer_name'], row['address'], row['phone'], 
-                            row['outlet_type'], row['local_govt'], row['state'], row['region']
+                            urn, outlet_name, row.get('customer_name', ''), row.get('address', ''), row.get('phone', ''), 
+                            row.get('outlet_type', ''), row.get('local_govt', ''), row.get('state', ''), region
                         ))
                         success_count += 1
                 
                 except Exception as e:
-                    print(f"Error processing row: {str(e)}")
+                    print(f"Error processing row {index+1}: {str(e)}")
                     error_count += 1
             
             conn.commit()
             conn.close()
+            
+            # Save generated URNs to file if any
+            if generated_urns:
+                uploads_dir = 'uploads'
+                if not os.path.exists(uploads_dir):
+                    os.makedirs(uploads_dir)
+                
+                urn_file = os.path.join(uploads_dir, 'generated_urns.txt')
+                with open(urn_file, 'w', encoding='utf-8') as f:
+                    f.write("Generated URNs:\n")
+                    for entry in generated_urns:
+                        f.write(f"Row {entry['row']}: '{entry['old_value']}' → {entry['new_urn']} ({entry['outlet_name']})\n")
+                
+                flash(f'{urn_generated_count} URNs were automatically generated. See {urn_file} for details.', 'info')
             
             flash(f'Imported {success_count} new outlets, updated {update_count}, {error_count} errors', 'success')
             return redirect(url_for('admin.outlet_list'))
@@ -633,8 +687,9 @@ def outlet_import():
     
     # Provide a sample CSV template
     sample_data = [
-        ['urn', 'outlet_name', 'customer_name', 'address', 'phone', 'outlet_type', 'local_govt', 'state', 'region'],
-        ['DCP/22/SW/ED/1000009', 'SAMPLE OUTLET', 'JOHN DOE', '123 SAMPLE STREET', '08012345678', 'Shop', 'EGOR', 'EDO', 'SW']
+        ['outlet_name', 'region', 'customer_name', 'address', 'phone', 'outlet_type', 'local_govt', 'state', 'urn'],
+        ['SAMPLE OUTLET', 'SW', 'JOHN DOE', '123 SAMPLE STREET', '08012345678', 'Shop', 'EGOR', 'EDO', 'new outlet'],
+        ['ANOTHER OUTLET', 'NC', 'JANE DOE', '456 TEST AVENUE', '08087654321', 'Store', 'IKEJA', 'LAGOS', '']
     ]
     
     return render_template('admin/outlet_import.html', sample_data=sample_data)

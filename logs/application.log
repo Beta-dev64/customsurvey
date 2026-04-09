@@ -1,102 +1,32 @@
-[2025-11-02 03:23:15] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/.gitignore
-[2025-11-02 03:23:15] [[32mINFO[0m] [flask_app] [flask_app.not_found:837] 404 error: https://grandpro.innovateprotech.online/.gitignore
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:191] Comprehensive logging system initialized
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:192] Log directory: /home/betadev/customdesign/customsurvey/logs
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:193] Log level: DEBUG
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:194] JSON logging: False
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.init_extensions:220] Rate limiting initialized
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.init_extensions:232] Caching initialized
-[2025-11-02 13:55:40] [[31mERROR[0m] [flask_app] [flask_app.create_app:175] Database initialization failed: Failed to initialize database: Database operation failed: no such column: review_status
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.register_blueprints:400] Reports blueprint registered
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.register_blueprints:407] Admin blueprint registered
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.create_app:204] Application created successfully in development mode
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.add_basic_routes:506] Skipping basic index route registration as 'index' endpoint already exists
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.<module>:528] Flask application created successfully
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:191] Comprehensive logging system initialized
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:192] Log directory: /home/betadev/customdesign/customsurvey/logs
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:193] Log level: DEBUG
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:194] JSON logging: False
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.init_extensions:772] Rate limiting initialized
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.init_extensions:784] Caching initialized
-[2025-11-02 13:55:40] [[31mERROR[0m] [flask_app] [flask_app.create_app:727] Database initialization failed: Failed to initialize database: Database operation failed: no such column: review_status
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.register_blueprints:952] Reports blueprint registered
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.register_blueprints:959] Admin blueprint registered
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.create_app:756] Application created successfully in development mode
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.add_basic_routes:1058] Skipping basic index route registration as 'index' endpoint already exists
-[2025-11-02 13:55:40] [[32mINFO[0m] [flask_app] [flask_app.<module>:1080] Flask application created successfully
-[2025-11-02 14:02:20] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:191] Comprehensive logging system initialized
-[2025-11-02 14:02:20] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:192] Log directory: /home/betadev/customdesign/customsurvey/logs
-[2025-11-02 14:02:20] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:193] Log level: DEBUG
-[2025-11-02 14:02:20] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:194] JSON logging: False
-[2025-11-02 14:02:20] [[32mINFO[0m] [flask_app] [flask_app.init_extensions:220] Rate limiting initialized
-[2025-11-02 14:02:20] [[32mINFO[0m] [flask_app] [flask_app.init_extensions:232] Caching initialized
-[2025-11-02 14:02:20] [[31mERROR[0m] [flask_app] [flask_app.create_app:175] Database initialization failed: Failed to initialize database: Database operation failed: no such column: review_status
-[2025-11-02 14:02:20] [[32mINFO[0m] [flask_app] [flask_app.register_blueprints:400] Reports blueprint registered
-[2025-11-02 14:02:20] [[32mINFO[0m] [flask_app] [flask_app.register_blueprints:407] Admin blueprint registered
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [flask_app.create_app:204] Application created successfully in development mode
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [flask_app.add_basic_routes:506] Skipping basic index route registration as 'index' endpoint already exists
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [flask_app.<module>:528] Flask application created successfully
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:191] Comprehensive logging system initialized
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:192] Log directory: /home/betadev/customdesign/customsurvey/logs
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:193] Log level: DEBUG
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [logging_config.setup_logging:194] JSON logging: False
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [flask_app.init_extensions:772] Rate limiting initialized
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [flask_app.init_extensions:784] Caching initialized
-[2025-11-02 14:02:21] [[31mERROR[0m] [flask_app] [flask_app.create_app:727] Database initialization failed: Failed to initialize database: Database operation failed: no such column: review_status
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [flask_app.register_blueprints:952] Reports blueprint registered
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [flask_app.register_blueprints:959] Admin blueprint registered
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [flask_app.create_app:756] Application created successfully in development mode
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [flask_app.add_basic_routes:1058] Skipping basic index route registration as 'index' endpoint already exists
-[2025-11-02 14:02:21] [[32mINFO[0m] [flask_app] [flask_app.<module>:1080] Flask application created successfully
-[2025-11-02 14:05:52] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/
-[2025-11-02 14:05:52] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/login
-[2025-11-02 14:05:58] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:05:58] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/bg.jpg
-[2025-11-02 14:05:58] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:06:04] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: POST https://grandpro.innovateprotech.online/login
-[2025-11-02 14:06:06] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/
-[2025-11-02 14:06:06] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/login
-[2025-11-02 14:06:07] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/
-[2025-11-02 14:06:07] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/login
-[2025-11-02 14:06:11] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/
-[2025-11-02 14:06:11] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:06:12] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/recent_executions
-[2025-11-02 14:06:12] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:06:12] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/dashboard/data
-[2025-11-02 14:06:30] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/outlets
-[2025-11-02 14:06:30] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/js/nigeria-data.js
-[2025-11-02 14:06:30] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:06:31] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:06:33] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/admin/
-[2025-11-02 14:06:34] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/outlets
-[2025-11-02 14:06:34] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:06:34] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:06:34] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/login
-[2025-11-02 14:06:35] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:06:37] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/bg.jpg
-[2025-11-02 14:09:48] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/admin/profile
-[2025-11-02 14:09:48] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:09:49] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:09:52] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/admin/
-[2025-11-02 14:09:52] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:09:52] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:09:54] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/admin/profile
-[2025-11-02 14:09:55] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:09:55] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:09:58] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/admin/
-[2025-11-02 14:09:59] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:09:59] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:10:01] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/admin/outlets
-[2025-11-02 14:10:03] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:10:06] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:10:24] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/admin/outlets/import
-[2025-11-02 14:10:24] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:10:24] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:10:44] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: POST https://grandpro.innovateprotech.online/admin/outlets/import
-[2025-11-02 14:10:45] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/admin/outlets/import
-[2025-11-02 14:10:45] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:10:45] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:11:08] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/admin/outlets/import
-[2025-11-02 14:11:08] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/dangote-logo.png
-[2025-11-02 14:11:09] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
-[2025-11-02 14:11:10] [[36mDEBUG[0m] [flask_app] [flask_app.before_request:928] Request: GET https://grandpro.innovateprotech.online/static/img/favicon.png
+[2026-04-08 17:48:04] [[32mINFO[0m] [app] [logging_config.setup_logging:191] Comprehensive logging system initialized
+[2026-04-08 17:48:04] [[32mINFO[0m] [app] [logging_config.setup_logging:192] Log directory: C:\Users\DELL\Documents\devs\femkupoluyi\femkupoluyi\surveytray\surveytray\logs
+[2026-04-08 17:48:04] [[32mINFO[0m] [app] [logging_config.setup_logging:193] Log level: DEBUG
+[2026-04-08 17:48:04] [[32mINFO[0m] [app] [logging_config.setup_logging:194] JSON logging: False
+[2026-04-08 17:48:04] [[32mINFO[0m] [app] [app.create_app:54] Initialized directories: 7 created, 0 failed
+[2026-04-08 17:48:04] [[32mINFO[0m] [app] [app.create_app:55] App root directory: C:\Users\DELL\Documents\devs\femkupoluyi\femkupoluyi\surveytray\surveytray
+[2026-04-08 17:48:05] [[32mINFO[0m] [app] [app.create_app:69] Database initialized successfully
+[2026-04-08 17:48:05] [[32mINFO[0m] [app] [app.register_blueprints:265] Admin blueprint registered
+[2026-04-08 17:48:05] [[32mINFO[0m] [app] [app.register_blueprints:269] Reports blueprint registered
+[2026-04-08 17:48:05] [[32mINFO[0m] [app] [app.create_app:93] Application created successfully in development mode
+[2026-04-08 17:48:05] [[32mINFO[0m] [app] [app.<module>:374] Starting application on 0.0.0.0:5000 (debug=True)
+[2026-04-08 17:48:06] [[32mINFO[0m] [app] [logging_config.setup_logging:191] Comprehensive logging system initialized
+[2026-04-08 17:48:06] [[32mINFO[0m] [app] [logging_config.setup_logging:192] Log directory: C:\Users\DELL\Documents\devs\femkupoluyi\femkupoluyi\surveytray\surveytray\logs
+[2026-04-08 17:48:06] [[32mINFO[0m] [app] [logging_config.setup_logging:193] Log level: DEBUG
+[2026-04-08 17:48:06] [[32mINFO[0m] [app] [logging_config.setup_logging:194] JSON logging: False
+[2026-04-08 17:48:06] [[32mINFO[0m] [app] [app.create_app:54] Initialized directories: 7 created, 0 failed
+[2026-04-08 17:48:06] [[32mINFO[0m] [app] [app.create_app:55] App root directory: C:\Users\DELL\Documents\devs\femkupoluyi\femkupoluyi\surveytray\surveytray
+[2026-04-08 17:48:06] [[32mINFO[0m] [app] [app.create_app:69] Database initialized successfully
+[2026-04-08 17:48:06] [[32mINFO[0m] [app] [app.register_blueprints:265] Admin blueprint registered
+[2026-04-08 17:48:06] [[32mINFO[0m] [app] [app.register_blueprints:269] Reports blueprint registered
+[2026-04-08 17:48:07] [[32mINFO[0m] [app] [app.create_app:93] Application created successfully in development mode
+[2026-04-08 17:48:07] [[32mINFO[0m] [app] [app.<module>:374] Starting application on 0.0.0.0:5000 (debug=True)
+[2026-04-08 17:56:52] [[36mDEBUG[0m] [app] [app.before_request:236] Request: GET http://localhost:5000/ from 127.0.0.1
+[2026-04-08 17:56:52] [[36mDEBUG[0m] [app] [app.after_request:246] Response: 302 for GET http://localhost:5000/
+[2026-04-08 17:56:52] [[36mDEBUG[0m] [app] [app.before_request:236] Request: GET http://localhost:5000/login from 127.0.0.1
+[2026-04-08 17:56:53] [[36mDEBUG[0m] [app] [app.after_request:246] Response: 200 for GET http://localhost:5000/login
+[2026-04-08 17:56:53] [[36mDEBUG[0m] [app] [app.before_request:236] Request: GET http://localhost:5000/static/img/dangote-logo.png from 127.0.0.1
+[2026-04-08 17:56:53] [[36mDEBUG[0m] [app] [app.after_request:246] Response: 200 for GET http://localhost:5000/static/img/dangote-logo.png
+[2026-04-08 17:56:54] [[36mDEBUG[0m] [app] [app.before_request:236] Request: GET http://localhost:5000/static/img/bg.jpg from 127.0.0.1
+[2026-04-08 17:56:54] [[36mDEBUG[0m] [app] [app.after_request:246] Response: 200 for GET http://localhost:5000/static/img/bg.jpg
+[2026-04-08 17:56:55] [[36mDEBUG[0m] [app] [app.before_request:236] Request: GET http://localhost:5000/static/img/favicon.png from 127.0.0.1
+[2026-04-08 17:56:55] [[36mDEBUG[0m] [app] [app.after_request:246] Response: 200 for GET http://localhost:5000/static/img/favicon.png

@@ -1076,3 +1076,6 @@ NameError: name 'e' is not defined
 [2025-11-02 13:55:40] [[31mERROR[0m] [flask_app] [flask_app.create_app:727] Database initialization failed: Failed to initialize database: Database operation failed: no such column: review_status
 [2025-11-02 14:02:20] [[31mERROR[0m] [flask_app] [flask_app.create_app:175] Database initialization failed: Failed to initialize database: Database operation failed: no such column: review_status
 [2025-11-02 14:02:21] [[31mERROR[0m] [flask_app] [flask_app.create_app:727] Database initialization failed: Failed to initialize database: Database operation failed: no such column: review_status
+[2025-11-02 19:22:12] [[31mERROR[0m] [app] [app.create_app:71] Database initialization failed: Failed to initialize database: Database operation failed: no such column: review_status
+[2025-11-02 19:31:00] [[31mERROR[0m] [app] [app.create_app:71] Database initialization failed: Failed to initialize database: Database operation failed: no such column: review_status
+[2025-11-02 19:31:56] [[31mERROR[0m] [app] [app.create_app:71] Database initialization failed: Failed to initialize database: Database operation failed: no such column: created_at
